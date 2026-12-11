@@ -4,105 +4,142 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Layered GIF Editor</title>
+<title>Animated GIF Overlay Editor</title>
+
 <style>
 :root {
   color-scheme: dark;
   --bg: #111116;
   --panel: #1c1c25;
-  --panel2: #252530;
-  --border: #383846;
-  --text: #f4f2fa;
-  --muted: #aaa7b8;
-  --accent: #c59aff;
-  --accent2: #8c6bd6;
-  --danger: #ff8194;
+  --panel2: #292936;
+  --border: #3b3b49;
+  --text: #f4f1fa;
+  --muted: #aaa6b8;
+  --accent: #b98aff;
+  --accent-dark: #7952b7;
 }
+
 * { box-sizing: border-box; }
+
 body {
   margin: 0;
-  min-height: 100vh;
   background: var(--bg);
   color: var(--text);
   font: 15px system-ui, sans-serif;
 }
-button, input {
-  font: inherit;
-}
-button {
-  border: 1px solid var(--border);
-  background: var(--panel2);
-  color: var(--text);
-  border-radius: 10px;
-  padding: 10px 13px;
-  cursor: pointer;
-}
-button:disabled { opacity: .4; cursor: not-allowed; }
-button.primary {
-  background: var(--accent2);
-  border-color: var(--accent2);
-  color: white;
-}
-button.danger { color: var(--danger); }
-input[type="text"], input[type="number"], input[type="url"] {
-  width: 100%;
-  min-width: 0;
-  padding: 10px;
-  background: #111119;
-  border: 1px solid var(--border);
-  color: var(--text);
-  border-radius: 9px;
-}
-input[type="range"] { width: 100%; accent-color: var(--accent); }
-input[type="file"] { display: none; }
-label { color: var(--muted); font-size: 13px; }
+
 header {
-  padding: 16px;
-  border-bottom: 1px solid var(--border);
+  padding: 14px 16px;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  justify-content: space-between;
+  gap: 10px;
   flex-wrap: wrap;
+  border-bottom: 1px solid var(--border);
 }
+
 h1 { font-size: 19px; margin: 0; }
+
 main {
-  width: min(1200px, 100%);
+  max-width: 1200px;
   margin: auto;
-  padding: 14px;
+  padding: 12px;
   display: grid;
-  gap: 14px;
+  gap: 12px;
 }
+
 .panel {
   background: var(--panel);
   border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 14px;
+  border-radius: 13px;
+  padding: 13px;
   min-width: 0;
 }
-.section-title {
-  font-size: 14px;
-  font-weight: 700;
-  margin: 0 0 12px;
+
+button {
+  background: var(--panel2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 9px 12px;
+  font: inherit;
+  cursor: pointer;
 }
+
+button.primary {
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
+}
+
+button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+input {
+  min-width: 0;
+  width: 100%;
+  padding: 9px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #111119;
+  color: var(--text);
+  font: inherit;
+}
+
+input[type=range] {
+  padding: 0;
+  accent-color: var(--accent);
+}
+
+input[type=file] { display: none; }
+
+label {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 5px;
+}
+
 .toolbar {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
-.url-row {
+
+.urlrow {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 8px;
-  margin-top: 10px;
+  margin-top: 9px;
 }
+
 .workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
-  gap: 14px;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: 12px;
   align-items: start;
 }
+
+.side {
+  display: grid;
+  gap: 12px;
+}
+
+.heading {
+  font-weight: 700;
+  font-size: 14px;
+  margin-bottom: 11px;
+}
+
 .preview-wrap {
+  min-height: 240px;
+  padding: 12px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 10px;
   background-color: #101018;
   background-image:
     linear-gradient(45deg,#292936 25%,transparent 25%),
@@ -111,50 +148,46 @@ main {
     linear-gradient(-45deg,transparent 75%,#292936 75%);
   background-size: 20px 20px;
   background-position: 0 0,0 10px,10px -10px,-10px 0;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  min-height: 240px;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  padding: 12px;
 }
+
 #stage {
   position: relative;
   display: inline-block;
-  max-width: 100%;
   line-height: 0;
   touch-action: none;
-  user-select: none;
 }
+
 #preview {
   display: block;
   max-width: 100%;
-  max-height: 65vh;
+  max-height: 60vh;
   width: auto;
   height: auto;
-  image-rendering: pixelated;
+  touch-action: none;
 }
+
 #selection {
-  position: absolute;
-  border: 2px dashed #fff;
-  box-shadow: 0 0 0 1px #000;
-  pointer-events: none;
   display: none;
+  position: absolute;
+  border: 2px dashed white;
+  box-shadow: 0 0 0 1px black;
+  pointer-events: none;
 }
+
 .layer-handle {
   position: absolute;
   border: 2px solid var(--accent);
-  background: #c59aff22;
+  background: #b98aff25;
   cursor: move;
   touch-action: none;
 }
-.layer-handle.selected {
-  border-color: #fff;
-  background: #c59aff33;
-  box-shadow: 0 0 0 1px #000;
+
+.layer-handle.active {
+  border-color: white;
+  background: #b98aff40;
 }
-.layer-handle::after {
+
+.layer-handle:after {
   content: "";
   position: absolute;
   width: 9px;
@@ -164,858 +197,1366 @@ main {
   background: var(--accent);
   border: 1px solid white;
 }
+
 .timeline {
   display: flex;
-  gap: 6px;
+  gap: 5px;
   overflow-x: auto;
-  padding: 8px 2px 4px;
+  padding: 9px 0;
 }
-.frame-btn {
-  flex: 0 0 auto;
-  padding: 6px;
+
+.frame {
+  flex: 0 0 54px;
+  padding: 5px;
   font-size: 11px;
-  min-width: 54px;
 }
-.frame-btn.active { border-color: var(--accent); background: #403254; }
-.frame-btn canvas {
-  display: block;
+
+.frame.active {
+  border-color: var(--accent);
+  background: #49365e;
+}
+
+.frame canvas {
   width: 42px;
   height: 36px;
-  object-fit: contain;
-  margin-bottom: 4px;
-  background: #111;
+  display: block;
+  margin-bottom: 3px;
 }
-.side { display: grid; gap: 14px; }
-.field { display: grid; gap: 6px; margin: 10px 0; }
-.field-row {
+
+.field { margin: 10px 0; }
+
+.two {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
-.layer-list { display: grid; gap: 7px; }
+
+.layer-list {
+  display: grid;
+  gap: 7px;
+}
+
 .layer-item {
-  text-align: left;
   width: 100%;
+  text-align: left;
   display: flex;
   justify-content: space-between;
   gap: 8px;
 }
-.layer-item.active { border-color: var(--accent); background: #403254; }
-.hint, #status {
+
+.layer-item.active {
+  border-color: var(--accent);
+  background: #49365e;
+}
+
+.muted {
   color: var(--muted);
   font-size: 12px;
   line-height: 1.5;
 }
-#status { margin-top: 10px; overflow-wrap: anywhere; }
-.error { color: var(--danger) !important; }
-.success { color: #9fe0b0 !important; }
-.progress {
-  height: 6px;
-  background: #30303b;
-  border-radius: 9px;
-  overflow: hidden;
-  margin-top: 8px;
+
+#status {
+  margin-top: 9px;
+  color: var(--muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
 }
-#progressBar {
-  height: 100%;
+
+#error { color: #ff8296; }
+
+.progress {
+  height: 5px;
+  background: #33333e;
+  border-radius: 9px;
+  margin-top: 8px;
+  overflow: hidden;
+}
+
+#progress {
   width: 0;
+  height: 100%;
   background: var(--accent);
 }
-@media(max-width: 760px) {
+
+@media(max-width:760px) {
   .workspace { grid-template-columns: 1fr; }
-  .side { grid-template-columns: 1fr; }
   #preview { max-height: 48vh; }
-  main { padding: 9px; }
-  header { padding: 13px; }
+  main { padding: 8px; }
 }
 </style>
 </head>
+
 <body>
+
 <header>
-  <h1>✦ Layered GIF Editor</h1>
+  <h1>✦ Animated GIF Overlay Editor</h1>
   <div class="toolbar">
-    <button id="uploadBtn" class="primary">Upload GIF</button>
-    <button id="exportBtn" disabled>Export GIF</button>
+    <button id="uploadButton" class="primary">Upload GIF</button>
+    <button id="exportButton" disabled>Export GIF</button>
   </div>
   <input id="fileInput" type="file" accept=".gif,image/gif">
 </header>
 
 <main>
+
   <section class="panel">
-    <div class="section-title">Open a GIF</div>
-    <div class="toolbar">
-      <button id="uploadBtn2">Choose GIF file</button>
-    </div>
-    <div class="url-row">
+    <div class="heading">Open a GIF</div>
+
+    <div class="urlrow">
       <input id="urlInput" type="url" placeholder="Paste a direct GIF URL">
-      <button id="urlBtn">Load URL</button>
+      <button id="urlButton">Load URL</button>
     </div>
-    <div id="status">Loading editor libraries…</div>
-    <div class="progress"><div id="progressBar"></div></div>
+
+    <div id="status">Loading GIF tools…</div>
+    <div class="progress">
+      <div id="progress"></div>
+    </div>
   </section>
 
   <div class="workspace">
+
     <section class="panel">
-      <div class="section-title">Preview</div>
+      <div class="heading">GIF preview</div>
+
       <div class="preview-wrap">
         <div id="stage">
           <canvas id="preview"></canvas>
           <div id="selection"></div>
         </div>
       </div>
+
       <div class="toolbar" style="margin-top:10px">
-        <button id="prevFrame">← Previous</button>
-        <button id="playBtn">Play</button>
-        <button id="nextFrame">Next →</button>
-        <button id="selectBtn">Select region</button>
+        <button id="previousButton" disabled>← Previous</button>
+        <button id="playButton" disabled>Play</button>
+        <button id="nextButton" disabled>Next →</button>
+        <button id="selectButton" disabled>Select region</button>
       </div>
-      <div id="frameInfo" class="hint" style="margin-top:8px">No GIF loaded</div>
+
+      <div id="frameInfo" class="muted" style="margin-top:8px">
+        No GIF loaded.
+      </div>
+
       <div id="timeline" class="timeline"></div>
-      <p class="hint">
-        Choose “Select region”, then drag across the preview. The selected
-        region is copied from the current frame and can be placed at another
-        position or shown across a chosen frame range.
+
+      <p class="muted">
+        Select a rectangular area by dragging over the GIF.
+        You can select a region at any frame. Then choose the source
+        frames and destination timing for the animated overlay.
       </p>
     </section>
 
     <aside class="side">
+
       <section class="panel">
-        <div class="section-title">Layers</div>
-        <div class="toolbar" style="margin-bottom:10px">
-          <button id="addLayerBtn" disabled class="primary">Add selected region</button>
-          <button id="deleteLayerBtn" disabled class="danger">Delete</button>
+        <div class="heading">Create animated overlay</div>
+
+        <div class="two">
+          <div class="field">
+            <label for="sourceStart">Source start frame</label>
+            <input id="sourceStart" type="number" min="1" value="1">
+          </div>
+
+          <div class="field">
+            <label for="sourceEnd">Source end frame</label>
+            <input id="sourceEnd" type="number" min="1" value="1">
+          </div>
         </div>
-        <div id="layers" class="layer-list">
-          <div class="hint">No layers yet.</div>
+
+        <p class="muted">
+          These frames determine which part of the GIF's animation
+          is extracted from your selected rectangle.
+        </p>
+
+        <div class="two">
+          <div class="field">
+            <label for="destinationStart">Overlay start frame</label>
+            <input id="destinationStart" type="number" min="1" value="1">
+          </div>
+
+          <div class="field">
+            <label for="destinationEnd">Overlay end frame</label>
+            <input id="destinationEnd" type="number" min="1" value="1">
+          </div>
         </div>
+
+        <p class="muted">
+          These frames determine when the overlay appears and disappears.
+          The extracted animation plays once during this interval.
+        </p>
+
+        <div class="field">
+          <label>Overlay position</label>
+          <div class="two">
+            <input id="destinationX" type="number" min="0" value="0" placeholder="X">
+            <input id="destinationY" type="number" min="0" value="0" placeholder="Y">
+          </div>
+        </div>
+
+        <button id="addOverlayButton" class="primary" disabled style="width:100%">
+          Add animated overlay
+        </button>
+
+        <p class="muted">
+          The original GIF continues playing underneath. The selected
+          animation is drawn on top, then disappears at its destination
+          end frame. Different overlays can have different timings.
+        </p>
       </section>
 
       <section class="panel">
-        <div class="section-title">Selected layer settings</div>
-        <div id="layerSettings" class="hint">Select a layer to edit it.</div>
+        <div class="heading">Overlay layers</div>
+
+        <div id="layerList" class="layer-list">
+          <div class="muted">No overlays added yet.</div>
+        </div>
+
+        <button id="deleteOverlayButton" disabled style="margin-top:10px;width:100%">
+          Delete selected overlay
+        </button>
       </section>
+
+      <section class="panel">
+        <div class="heading">Selected overlay settings</div>
+        <div id="layerSettings" class="muted">
+          Select an overlay to edit its position or opacity.
+        </div>
+      </section>
+
     </aside>
   </div>
 </main>
 
 <script type="module">
+
 const $ = id => document.getElementById(id);
 
-let parseGIF, decompressFrames, GIFEncoder, quantize, applyPalette;
-let librariesReady = false;
+let parseGIF;
+let decompressFrames;
+let GIFEncoder;
+let quantize;
+let applyPalette;
+
+let ready = false;
 let frames = [];
-let width = 0, height = 0;
+let gifWidth = 0;
+let gifHeight = 0;
 let currentFrame = 0;
-let layers = [];
-let selectedLayer = -1;
-let selectionMode = false;
+
+let overlays = [];
+let selectedOverlay = -1;
+
+let selecting = false;
 let selectionStart = null;
 let selectionRect = null;
+
 let playing = false;
-let playTimer = null;
-let lastFrameTime = 0;
+let playbackTimer = null;
 
-const preview = $("preview");
-const ctx = preview.getContext("2d");
+const canvas = $("preview");
+const ctx = canvas.getContext("2d");
 const stage = $("stage");
-const selectionBox = $("selection");
+const selectionElement = $("selection");
 
-function status(message, type = "") {
-  $("status").textContent = message;
-  $("status").className = type;
+
+/* STATUS */
+
+function setStatus(message, error = false) {
+  const element = $("status");
+  element.textContent = message;
+  element.id = "status";
+  element.style.color = error ? "#ff8296" : "";
 }
 
 function setProgress(value) {
-  $("progressBar").style.width = `${Math.max(0, Math.min(100, value))}%`;
+  $("progress").style.width = value + "%";
 }
 
 function stopPlayback() {
   playing = false;
-  clearTimeout(playTimer);
-  $("playBtn").textContent = "Play";
+  clearTimeout(playbackTimer);
+  $("playButton").textContent = "Play";
 }
 
-async function initializeLibraries() {
-  status("Loading GIF tools…");
 
+/* LOAD GIF LIBRARIES */
+
+async function loadLibraries() {
   try {
-    const timeout = (promise, name) =>
-      Promise.race([
-        promise,
-        new Promise((_, reject) =>
-          setTimeout(() => reject(new Error(name + " timed out")), 15000)
-        )
-      ]);
+    setStatus("Loading GIF tools…");
 
     const [decoder, encoder] = await Promise.all([
-      timeout(
-        import("https://cdn.jsdelivr.net/npm/gifuct-js@2.1.2/+esm"),
-        "GIF decoder"
-      ),
-      timeout(
-        import("https://cdn.jsdelivr.net/npm/gifenc@1.0.3/+esm"),
-        "GIF encoder"
-      )
+      import("https://cdn.jsdelivr.net/npm/gifuct-js@2.1.2/+esm"),
+      import("https://cdn.jsdelivr.net/npm/gifenc@1.0.3/+esm")
     ]);
 
     parseGIF = decoder.parseGIF;
     decompressFrames = decoder.decompressFrames;
+
     GIFEncoder = encoder.GIFEncoder;
     quantize = encoder.quantize;
     applyPalette = encoder.applyPalette;
 
     if (
       typeof parseGIF !== "function" ||
-      typeof decompressFrames !== "function"
-    ) {
-      throw new Error("GIF decoder functions are missing.");
-    }
-
-    if (
+      typeof decompressFrames !== "function" ||
       typeof GIFEncoder !== "function" ||
       typeof quantize !== "function" ||
       typeof applyPalette !== "function"
     ) {
-      throw new Error("GIF encoder functions are missing.");
+      throw new Error("A required GIF library function is missing.");
     }
 
-    librariesReady = true;
-    status("Editor ready! Upload a GIF to begin.", "success");
+    ready = true;
+    setStatus("Ready! Upload a GIF to begin.");
 
   } catch (error) {
-    console.error("Library loading failed:", error);
-    librariesReady = false;
-    status("Library error: " + error.message, "error");
+    console.error(error);
+    ready = false;
+    setStatus("Could not load GIF tools: " + error.message, true);
   }
 }
 
-function openFilePicker() {
-  if (!librariesReady) {
-    status("The editor libraries are still loading or failed to load. Reload the page and try again.", "error");
+
+/* UPLOAD */
+
+$("uploadButton").addEventListener("click", () => {
+  if (!ready) {
+    setStatus("GIF tools have not loaded. Refresh the page and try again.", true);
     return;
   }
-  $("fileInput").click();
-}
 
-$("uploadBtn").addEventListener("click", openFilePicker);
-$("uploadBtn2").addEventListener("click", openFilePicker);
+  $("fileInput").click();
+});
 
 $("fileInput").addEventListener("change", async event => {
   const file = event.target.files?.[0];
   if (!file) return;
 
   try {
-    if (!librariesReady) throw new Error("GIF libraries are not ready.");
-
-    status(`Reading ${file.name}…`);
-    setProgress(5);
-
+    setStatus("Reading GIF file…");
     const buffer = await file.arrayBuffer();
-    if (buffer.byteLength < 10) {
-      throw new Error("The selected file is empty or too small to be a GIF.");
-    }
-
-    const signature = new TextDecoder().decode(new Uint8Array(buffer, 0, 6));
-    if (signature !== "GIF87a" && signature !== "GIF89a") {
-      throw new Error("This file does not have a valid GIF signature.");
-    }
-
-    await loadBuffer(buffer);
+    await loadGIF(buffer);
   } catch (error) {
     console.error(error);
-    status("Upload failed: " + error.message, "error");
+    setStatus("Upload failed: " + error.message, true);
   } finally {
     event.target.value = "";
   }
 });
 
-$("urlBtn").addEventListener("click", async () => {
-  const url = $("urlInput").value.trim();
-  if (!url) return status("Paste a GIF URL first.", "error");
-  if (!librariesReady) return status("GIF libraries are not ready.", "error");
-
+$("urlButton").addEventListener("click", async () => {
   try {
-    status("Downloading GIF…");
-    setProgress(5);
+    if (!ready) throw new Error("GIF tools are not ready.");
+
+    const url = $("urlInput").value.trim();
+    if (!url) throw new Error("Enter a GIF URL first.");
+
+    setStatus("Downloading GIF…");
+
     const response = await fetch(url);
-    if (!response.ok) throw new Error(`Download failed: HTTP ${response.status}`);
-    const buffer = await response.arrayBuffer();
-    const signature = new TextDecoder().decode(new Uint8Array(buffer, 0, 6));
-    if (signature !== "GIF87a" && signature !== "GIF89a") {
-      throw new Error("The URL did not return a GIF. It may also be blocked by CORS.");
+    if (!response.ok) {
+      throw new Error("Download failed: " + response.status);
     }
-    await loadBuffer(buffer);
+
+    await loadGIF(await response.arrayBuffer());
+
   } catch (error) {
     console.error(error);
-    status("URL import failed: " + error.message, "error");
+    setStatus("URL import failed: " + error.message, true);
   }
 });
 
-async function loadBuffer(buffer) {
+
+/* DECODE GIF AND COMPOSITE FRAMES */
+
+async function loadGIF(buffer) {
+  if (!ready) throw new Error("GIF libraries are not ready.");
+
   stopPlayback();
-  status("Decoding GIF…");
-  setProgress(15);
 
-  const parsed = parseGIF(buffer);
-  const decoded = decompressFrames(parsed, true);
+  const bytes = new Uint8Array(buffer);
+  const signature = new TextDecoder().decode(bytes.slice(0, 6));
 
-  if (!decoded || !decoded.length) {
-    throw new Error("No frames were found in this GIF.");
+  if (signature !== "GIF87a" && signature !== "GIF89a") {
+    throw new Error("The selected file is not a valid GIF.");
   }
 
-  width = parsed.lsd.width;
-  height = parsed.lsd.height;
+  setStatus("Decoding GIF…");
+  setProgress(5);
 
-  if (!width || !height) throw new Error("GIF dimensions could not be read.");
+  const parsed = parseGIF(bytes);
+  const rawFrames = decompressFrames(parsed, true);
 
-  const composited = [];
-  const compositeCanvas = document.createElement("canvas");
-  compositeCanvas.width = width;
-  compositeCanvas.height = height;
-  const compositeCtx = compositeCanvas.getContext("2d");
+  if (!rawFrames || !rawFrames.length) {
+    throw new Error("No frames were found.");
+  }
 
-  let previousDisposal = 0;
+  gifWidth = parsed.lsd.width;
+  gifHeight = parsed.lsd.height;
+
+  if (!gifWidth || !gifHeight) {
+    throw new Error("Could not read GIF dimensions.");
+  }
+
+  const compositor = document.createElement("canvas");
+  compositor.width = gifWidth;
+  compositor.height = gifHeight;
+
+  const compositorContext = compositor.getContext("2d", {
+    willReadFrequently: true
+  });
+
   let previousFrame = null;
-  let previousImageData = null;
+  let previousDisposal = 0;
+  let restoreImage = null;
 
-  for (let i = 0; i < decoded.length; i++) {
-    const frame = decoded[i];
+  const decoded = [];
+
+  for (let i = 0; i < rawFrames.length; i++) {
+    const frame = rawFrames[i];
 
     if (previousFrame && previousDisposal === 2) {
-      compositeCtx.clearRect(
-        previousFrame.dims.left,
-        previousFrame.dims.top,
-        previousFrame.dims.width,
-        previousFrame.dims.height
+      const d = previousFrame.dims;
+
+      compositorContext.clearRect(
+        d.left,
+        d.top,
+        d.width,
+        d.height
       );
-    } else if (previousFrame && previousDisposal === 3 && previousImageData) {
-      compositeCtx.putImageData(previousImageData, 0, 0);
+
+    } else if (
+      previousFrame &&
+      previousDisposal === 3 &&
+      restoreImage
+    ) {
+      compositorContext.putImageData(restoreImage, 0, 0);
     }
 
     if (frame.disposalType === 3) {
-      previousImageData = compositeCtx.getImageData(0, 0, width, height);
+      restoreImage = compositorContext.getImageData(
+        0, 0, gifWidth, gifHeight
+      );
     } else {
-      previousImageData = null;
+      restoreImage = null;
     }
 
-    const patch = new ImageData(
+    const patchCanvas = document.createElement("canvas");
+    patchCanvas.width = frame.dims.width;
+    patchCanvas.height = frame.dims.height;
+
+    const patchContext = patchCanvas.getContext("2d");
+
+    const patchData = new ImageData(
       new Uint8ClampedArray(frame.patch),
       frame.dims.width,
       frame.dims.height
     );
 
-    const patchCanvas = document.createElement("canvas");
-    patchCanvas.width = frame.dims.width;
-    patchCanvas.height = frame.dims.height;
-    patchCanvas.getContext("2d").putImageData(patch, 0, 0);
+    patchContext.putImageData(patchData, 0, 0);
 
-    compositeCtx.drawImage(
+    compositorContext.drawImage(
       patchCanvas,
       frame.dims.left,
       frame.dims.top
     );
 
-    const image = compositeCtx.getImageData(0, 0, width, height);
-    composited.push({
-      imageData: new ImageData(new Uint8ClampedArray(image.data), width, height),
-      delay: Math.max(20, frame.delay || 100)
+    const fullFrame = compositorContext.getImageData(
+      0, 0, gifWidth, gifHeight
+    );
+
+    decoded.push({
+      imageData: new ImageData(
+        new Uint8ClampedArray(fullFrame.data),
+        gifWidth,
+        gifHeight
+      ),
+      delay: Math.max(20, (frame.delay || 10) * 10)
     });
 
-    previousDisposal = frame.disposalType;
     previousFrame = frame;
-    setProgress(15 + Math.round((i + 1) / decoded.length * 70));
+    previousDisposal = frame.disposalType;
+
+    setProgress(
+      5 + Math.round((i + 1) / rawFrames.length * 85)
+    );
+
+    if (i % 20 === 0) {
+      await new Promise(resolve => setTimeout(resolve, 0));
+    }
   }
 
-  frames = composited;
+  frames = decoded;
   currentFrame = 0;
-  layers = [];
-  selectedLayer = -1;
+
+  overlays = [];
+  selectedOverlay = -1;
+
+  selecting = false;
+  selectionStart = null;
   selectionRect = null;
-  selectionMode = false;
-  selectionBox.style.display = "none";
 
-  preview.width = width;
-  preview.height = height;
-  stage.style.width = "fit-content";
+  selectionElement.style.display = "none";
 
-  $("exportBtn").disabled = false;
-  $("addLayerBtn").disabled = true;
-  $("deleteLayerBtn").disabled = true;
+  canvas.width = gifWidth;
+  canvas.height = gifHeight;
 
-  renderFrame();
-  renderLayers();
-  renderSettings();
-  renderFrameStrip();
+  $("sourceStart").value = 1;
+  $("sourceEnd").value = frames.length;
+  $("destinationStart").value = 1;
+  $("destinationEnd").value = frames.length;
+  $("destinationX").value = 0;
+  $("destinationY").value = 0;
+
+  [
+    "previousButton",
+    "playButton",
+    "nextButton",
+    "selectButton",
+    "exportButton"
+  ].forEach(id => {
+    $(id).disabled = false;
+  });
+
+  $("addOverlayButton").disabled = true;
+
+  renderAll();
 
   setProgress(100);
-  status(`Loaded ${frames.length} frames (${width} × ${height}).`, "success");
+  setStatus(
+    `Loaded ${frames.length} frames (${gifWidth} × ${gifHeight}). Select a region to create an overlay.`
+  );
 }
 
-function renderFrame() {
+
+/* FRAME RENDERING */
+
+function renderAll() {
+  renderPreview();
+  renderTimeline();
+  renderOverlayList();
+  renderSettings();
+  updateButtons();
+}
+
+function getOverlayFrame(overlay, frameNumber) {
+  if (
+    frameNumber < overlay.destinationStart ||
+    frameNumber > overlay.destinationEnd
+  ) {
+    return null;
+  }
+
+  const destinationLength =
+    overlay.destinationEnd - overlay.destinationStart + 1;
+
+  const sourceLength = overlay.clipFrames.length;
+
+  const offset = frameNumber - overlay.destinationStart;
+
+  const sourceIndex = Math.min(
+    sourceLength - 1,
+    Math.floor(offset * sourceLength / destinationLength)
+  );
+
+  return overlay.clipFrames[sourceIndex];
+}
+
+function renderPreview() {
   if (!frames.length) return;
 
   ctx.putImageData(frames[currentFrame].imageData, 0, 0);
 
-  for (const layer of layers) {
-    if (currentFrame < layer.start || currentFrame > layer.end) continue;
-    const source = layer.frames[currentFrame];
-    if (!source) continue;
+  overlays.forEach(overlay => {
+    const clipFrame = getOverlayFrame(overlay, currentFrame);
+    if (!clipFrame) return;
 
     ctx.save();
-    ctx.globalAlpha = layer.opacity;
-    ctx.drawImage(source, layer.x, layer.y, layer.w, layer.h);
+    ctx.globalAlpha = overlay.opacity;
+
+    ctx.drawImage(
+      clipFrame,
+      overlay.x,
+      overlay.y,
+      overlay.width,
+      overlay.height
+    );
+
     ctx.restore();
-  }
+  });
 
   $("frameInfo").textContent =
-    `Frame ${currentFrame + 1} of ${frames.length} · ${width} × ${height}`;
+    `Frame ${currentFrame + 1} / ${frames.length} · ${gifWidth} × ${gifHeight}`;
 
-  updateSelectionBox();
-  updateLayerHandles();
-  updateTimelineActive();
+  updateSelectionDisplay();
+  renderOverlayHandles();
 }
 
-function renderFrameStrip() {
+function renderTimeline() {
   const timeline = $("timeline");
   timeline.replaceChildren();
 
   frames.forEach((frame, index) => {
     const button = document.createElement("button");
-    button.className = "frame-btn" + (index === currentFrame ? " active" : "");
+
+    button.className =
+      "frame" + (index === currentFrame ? " active" : "");
 
     const thumb = document.createElement("canvas");
     thumb.width = 42;
     thumb.height = 36;
-    const thumbCtx = thumb.getContext("2d");
 
-    const scale = Math.min(42 / width, 36 / height);
-    const tw = Math.max(1, Math.round(width * scale));
-    const th = Math.max(1, Math.round(height * scale));
+    const scale = Math.min(
+      42 / gifWidth,
+      36 / gifHeight
+    );
+
+    const thumbWidth = gifWidth * scale;
+    const thumbHeight = gifHeight * scale;
+
     const temp = document.createElement("canvas");
-    temp.width = width;
-    temp.height = height;
-    temp.getContext("2d").putImageData(frame.imageData, 0, 0);
-    thumbCtx.drawImage(temp, 0, 0, width, height, (42 - tw) / 2, (36 - th) / 2, tw, th);
+    temp.width = gifWidth;
+    temp.height = gifHeight;
 
-    button.append(thumb, document.createTextNode(String(index + 1)));
+    temp.getContext("2d").putImageData(
+      frame.imageData,
+      0,
+      0
+    );
+
+    thumb.getContext("2d").drawImage(
+      temp,
+      0, 0, gifWidth, gifHeight,
+      (42 - thumbWidth) / 2,
+      (36 - thumbHeight) / 2,
+      thumbWidth,
+      thumbHeight
+    );
+
+    button.append(
+      thumb,
+      document.createTextNode(String(index + 1))
+    );
+
     button.addEventListener("click", () => {
       currentFrame = index;
-      renderFrame();
-      updateTimelineActive();
+      renderPreview();
+      updateTimelineSelection();
     });
+
     timeline.append(button);
   });
 }
 
-function updateTimelineActive() {
+function updateTimelineSelection() {
   [...$("timeline").children].forEach((button, index) => {
     button.classList.toggle("active", index === currentFrame);
   });
 }
 
-function renderLayers() {
-  const list = $("layers");
+
+/* SELECTION */
+
+function pointerPosition(event) {
+  const rect = canvas.getBoundingClientRect();
+
+  return {
+    x: Math.max(
+      0,
+      Math.min(
+        gifWidth,
+        (event.clientX - rect.left) * gifWidth / rect.width
+      )
+    ),
+    y: Math.max(
+      0,
+      Math.min(
+        gifHeight,
+        (event.clientY - rect.top) * gifHeight / rect.height
+      )
+    )
+  };
+}
+
+function updateSelectionDisplay() {
+  if (!selecting || !selectionRect) {
+    selectionElement.style.display = "none";
+    return;
+  }
+
+  const scaleX = canvas.clientWidth / gifWidth;
+  const scaleY = canvas.clientHeight / gifHeight;
+
+  selectionElement.style.display = "block";
+  selectionElement.style.left = selectionRect.x * scaleX + "px";
+  selectionElement.style.top = selectionRect.y * scaleY + "px";
+  selectionElement.style.width = selectionRect.width * scaleX + "px";
+  selectionElement.style.height = selectionRect.height * scaleY + "px";
+}
+
+$("selectButton").addEventListener("click", () => {
+  selecting = !selecting;
+  selectionStart = null;
+  selectionRect = null;
+
+  $("selectButton").textContent =
+    selecting ? "Cancel selection" : "Select region";
+
+  $("addOverlayButton").disabled = true;
+
+  updateSelectionDisplay();
+
+  setStatus(
+    selecting
+      ? "Drag over the GIF to select the region you want."
+      : "Selection cancelled."
+  );
+});
+
+canvas.addEventListener("pointerdown", event => {
+  if (!selecting || !frames.length) return;
+
+  event.preventDefault();
+
+  selectionStart = pointerPosition(event);
+
+  selectionRect = {
+    x: selectionStart.x,
+    y: selectionStart.y,
+    width: 0,
+    height: 0
+  };
+
+  canvas.setPointerCapture(event.pointerId);
+  updateSelectionDisplay();
+});
+
+canvas.addEventListener("pointermove", event => {
+  if (!selecting || !selectionStart) return;
+
+  const point = pointerPosition(event);
+
+  selectionRect = {
+    x: Math.min(selectionStart.x, point.x),
+    y: Math.min(selectionStart.y, point.y),
+    width: Math.abs(point.x - selectionStart.x),
+    height: Math.abs(point.y - selectionStart.y)
+  };
+
+  updateSelectionDisplay();
+});
+
+canvas.addEventListener("pointerup", () => {
+  if (!selecting || !selectionRect) return;
+
+  selectionStart = null;
+
+  if (
+    selectionRect.width < 1 ||
+    selectionRect.height < 1
+  ) {
+    setStatus("The selected region is too small.", true);
+    return;
+  }
+
+  $("sourceStart").value = currentFrame + 1;
+  $("sourceEnd").value = Math.min(
+    frames.length,
+    currentFrame + 10
+  );
+
+  $("destinationStart").value = currentFrame + 1;
+
+  const sourceLength =
+    Number($("sourceEnd").value) -
+    Number($("sourceStart").value) + 1;
+
+  $("destinationEnd").value = Math.min(
+    frames.length,
+    currentFrame + sourceLength
+  );
+
+  $("destinationX").value = Math.round(selectionRect.x);
+  $("destinationY").value = Math.round(selectionRect.y);
+
+  $("addOverlayButton").disabled = false;
+
+  setStatus(
+    "Region selected! Set the source frames and destination start/end frames, then add the overlay."
+  );
+});
+
+
+/* CREATE ANIMATED OVERLAY */
+
+$("addOverlayButton").addEventListener("click", () => {
+  if (!selectionRect || !frames.length) {
+    setStatus("Select a region first.", true);
+    return;
+  }
+
+  const sourceStart = Number($("sourceStart").value) - 1;
+  const sourceEnd = Number($("sourceEnd").value) - 1;
+
+  const destinationStart =
+    Number($("destinationStart").value) - 1;
+
+  const destinationEnd =
+    Number($("destinationEnd").value) - 1;
+
+  const validFrames = value =>
+    Number.isInteger(value) &&
+    value >= 0 &&
+    value < frames.length;
+
+  if (
+    !validFrames(sourceStart) ||
+    !validFrames(sourceEnd) ||
+    sourceEnd < sourceStart
+  ) {
+    setStatus("Invalid source frame range.", true);
+    return;
+  }
+
+  if (
+    !validFrames(destinationStart) ||
+    !validFrames(destinationEnd) ||
+    destinationEnd < destinationStart
+  ) {
+    setStatus("Invalid destination frame range.", true);
+    return;
+  }
+
+  const cropX = Math.max(
+    0,
+    Math.round(selectionRect.x)
+  );
+
+  const cropY = Math.max(
+    0,
+    Math.round(selectionRect.y)
+  );
+
+  const cropWidth = Math.max(
+    1,
+    Math.min(
+      gifWidth - cropX,
+      Math.round(selectionRect.width)
+    )
+  );
+
+  const cropHeight = Math.max(
+    1,
+    Math.min(
+      gifHeight - cropY,
+      Math.round(selectionRect.height)
+    )
+  );
+
+  const clipFrames = [];
+
+  for (let i = sourceStart; i <= sourceEnd; i++) {
+    const fullFrame = document.createElement("canvas");
+    fullFrame.width = gifWidth;
+    fullFrame.height = gifHeight;
+
+    fullFrame.getContext("2d").putImageData(
+      frames[i].imageData,
+      0,
+      0
+    );
+
+    const crop = document.createElement("canvas");
+    crop.width = cropWidth;
+    crop.height = cropHeight;
+
+    crop.getContext("2d").drawImage(
+      fullFrame,
+      cropX,
+      cropY,
+      cropWidth,
+      cropHeight,
+      0,
+      0,
+      cropWidth,
+      cropHeight
+    );
+
+    clipFrames.push(crop);
+  }
+
+  const requestedX = Number($("destinationX").value);
+  const requestedY = Number($("destinationY").value);
+
+  const overlay = {
+    name: `Overlay ${overlays.length + 1}`,
+
+    sourceStart,
+    sourceEnd,
+
+    destinationStart,
+    destinationEnd,
+
+    x: Math.max(
+      0,
+      Math.min(
+        gifWidth - cropWidth,
+        Number.isFinite(requestedX) ? requestedX : 0
+      )
+    ),
+
+    y: Math.max(
+      0,
+      Math.min(
+        gifHeight - cropHeight,
+        Number.isFinite(requestedY) ? requestedY : 0
+      )
+    ),
+
+    width: cropWidth,
+    height: cropHeight,
+
+    opacity: 1,
+
+    clipFrames
+  };
+
+  overlays.push(overlay);
+  selectedOverlay = overlays.length - 1;
+
+  selecting = false;
+  selectionStart = null;
+  selectionRect = null;
+
+  $("selectButton").textContent = "Select region";
+  $("addOverlayButton").disabled = true;
+
+  renderAll();
+
+  setStatus(
+    `Added animated overlay: source frames ${sourceStart + 1}–${sourceEnd + 1}, destination frames ${destinationStart + 1}–${destinationEnd + 1}.`
+  );
+});
+
+
+/* OVERLAY LIST */
+
+function renderOverlayList() {
+  const list = $("layerList");
   list.replaceChildren();
 
-  if (!layers.length) {
+  if (!overlays.length) {
     const empty = document.createElement("div");
-    empty.className = "hint";
-    empty.textContent = "No layers yet.";
+    empty.className = "muted";
+    empty.textContent = "No overlays added yet.";
     list.append(empty);
   }
 
-  layers.forEach((layer, index) => {
+  overlays.forEach((overlay, index) => {
     const button = document.createElement("button");
-    button.className = "layer-item" + (index === selectedLayer ? " active" : "");
+
+    button.className =
+      "layer-item" +
+      (index === selectedOverlay ? " active" : "");
 
     const name = document.createElement("span");
-    name.textContent = layer.name;
-    const range = document.createElement("span");
-    range.className = "hint";
-    range.textContent = `${layer.start + 1}–${layer.end + 1}`;
+    name.textContent = overlay.name;
 
-    button.append(name, range);
+    const timing = document.createElement("span");
+    timing.className = "muted";
+    timing.textContent =
+      `${overlay.destinationStart + 1}–${overlay.destinationEnd + 1}`;
+
+    button.append(name, timing);
+
     button.addEventListener("click", () => {
-      selectedLayer = index;
-      renderLayers();
+      selectedOverlay = index;
+      renderOverlayList();
       renderSettings();
-      renderFrame();
+      renderPreview();
+      updateButtons();
     });
+
     list.append(button);
   });
-
-  $("deleteLayerBtn").disabled = selectedLayer < 0;
 }
 
-function renderSettings() {
-  const root = $("layerSettings");
-  root.replaceChildren();
 
-  if (selectedLayer < 0 || !layers[selectedLayer]) {
-    root.textContent = "Select a layer to edit it.";
-    return;
-  }
+/* MOVE OVERLAYS */
 
-  const layer = layers[selectedLayer];
-
-  function field(labelText, input, min, max, step = 1) {
-    const wrapper = document.createElement("div");
-    wrapper.className = "field";
-    const label = document.createElement("label");
-    label.textContent = labelText;
-    input.type = "number";
-    input.min = min;
-    input.max = max;
-    input.step = step;
-    input.value = input.dataset.value;
-    input.addEventListener("change", () => {
-      const value = Number(input.value);
-      if (!Number.isFinite(value)) return;
-      layer[input.dataset.key] = Math.max(min, Math.min(max, value));
-      input.value = layer[input.dataset.key];
-      renderFrame();
-      renderLayers();
-    });
-    wrapper.append(label, input);
-    return wrapper;
-  }
-
-  function makeNumber(key, value) {
-    const input = document.createElement("input");
-    input.dataset.key = key;
-    input.dataset.value = value;
-    return input;
-  }
-
-  const position = document.createElement("div");
-  position.className = "field-row";
-  position.append(
-    field("X position", makeNumber("x", layer.x), 0, width),
-    field("Y position", makeNumber("y", layer.y), 0, height)
+function renderOverlayHandles() {
+  stage.querySelectorAll(".layer-handle").forEach(
+    element => element.remove()
   );
 
-  const size = document.createElement("div");
-  size.className = "field-row";
-  size.append(
-    field("Width", makeNumber("w", layer.w), 1, width),
-    field("Height", makeNumber("h", layer.h), 1, height)
-  );
+  overlays.forEach((overlay, index) => {
+    if (
+      currentFrame < overlay.destinationStart ||
+      currentFrame > overlay.destinationEnd
+    ) {
+      return;
+    }
 
-  const startEnd = document.createElement("div");
-  startEnd.className = "field-row";
-  startEnd.append(
-    field("Start frame", makeNumber("start", layer.start + 1), 1, frames.length),
-    field("End frame", makeNumber("end", layer.end + 1), 1, frames.length)
-  );
-
-  // Display frame numbers to users as one-based values.
-  startEnd.querySelectorAll("input").forEach(input => {
-    const key = input.dataset.key;
-    input.addEventListener("change", () => {
-      layer[key] = Number(input.value) - 1;
-      layer.start = Math.max(0, Math.min(frames.length - 1, layer.start));
-      layer.end = Math.max(layer.start, Math.min(frames.length - 1, layer.end));
-      input.value = layer[key] + 1;
-      renderFrame();
-      renderLayers();
-    });
-  });
-
-  const opacityWrap = document.createElement("div");
-  opacityWrap.className = "field";
-  const opacityLabel = document.createElement("label");
-  opacityLabel.textContent = `Opacity: ${Math.round(layer.opacity * 100)}%`;
-  const opacity = document.createElement("input");
-  opacity.type = "range";
-  opacity.min = 0;
-  opacity.max = 1;
-  opacity.step = .01;
-  opacity.value = layer.opacity;
-  opacity.addEventListener("input", () => {
-    layer.opacity = Number(opacity.value);
-    opacityLabel.textContent = `Opacity: ${Math.round(layer.opacity * 100)}%`;
-    renderFrame();
-  });
-  opacityWrap.append(opacityLabel, opacity);
-
-  root.append(position, size, startEnd, opacityWrap);
-}
-
-function updateSelectionBox() {
-  if (!selectionRect || !selectionMode) {
-    selectionBox.style.display = "none";
-    return;
-  }
-
-  const scaleX = preview.clientWidth / width;
-  const scaleY = preview.clientHeight / height;
-
-  selectionBox.style.display = "block";
-  selectionBox.style.left = `${selectionRect.x * scaleX}px`;
-  selectionBox.style.top = `${selectionRect.y * scaleY}px`;
-  selectionBox.style.width = `${selectionRect.w * scaleX}px`;
-  selectionBox.style.height = `${selectionRect.h * scaleY}px`;
-}
-
-function updateLayerHandles() {
-  stage.querySelectorAll(".layer-handle").forEach(el => el.remove());
-
-  layers.forEach((layer, index) => {
-    if (currentFrame < layer.start || currentFrame > layer.end) return;
-
-    const scaleX = preview.clientWidth / width;
-    const scaleY = preview.clientHeight / height;
+    const scaleX = canvas.clientWidth / gifWidth;
+    const scaleY = canvas.clientHeight / gifHeight;
 
     const handle = document.createElement("div");
-    handle.className = "layer-handle" + (index === selectedLayer ? " selected" : "");
-    handle.style.left = `${layer.x * scaleX}px`;
-    handle.style.top = `${layer.y * scaleY}px`;
-    handle.style.width = `${layer.w * scaleX}px`;
-    handle.style.height = `${layer.h * scaleY}px`;
+
+    handle.className =
+      "layer-handle" +
+      (index === selectedOverlay ? " active" : "");
+
+    handle.style.left = overlay.x * scaleX + "px";
+    handle.style.top = overlay.y * scaleY + "px";
+    handle.style.width = overlay.width * scaleX + "px";
+    handle.style.height = overlay.height * scaleY + "px";
+
+    handle.style.pointerEvents = selecting ? "none" : "auto";
 
     handle.addEventListener("pointerdown", event => {
-      if (selectionMode) return;
+      if (selecting) return;
+
       event.preventDefault();
       event.stopPropagation();
 
-      selectedLayer = index;
-      renderLayers();
+      selectedOverlay = index;
+
+      renderOverlayList();
       renderSettings();
 
       const start = pointerPosition(event);
-      const originalX = layer.x;
-      const originalY = layer.y;
 
-      handle.setPointerCapture(event.pointerId);
+      const originalX = overlay.x;
+      const originalY = overlay.y;
+
+      stage.setPointerCapture(event.pointerId);
 
       function move(moveEvent) {
-        const now = pointerPosition(moveEvent);
-        layer.x = Math.max(0, Math.min(width - layer.w, originalX + now.x - start.x));
-        layer.y = Math.max(0, Math.min(height - layer.h, originalY + now.y - start.y));
-        renderFrame();
+        const point = pointerPosition(moveEvent);
+
+        overlay.x = Math.max(
+          0,
+          Math.min(
+            gifWidth - overlay.width,
+            originalX + point.x - start.x
+          )
+        );
+
+        overlay.y = Math.max(
+          0,
+          Math.min(
+            gifHeight - overlay.height,
+            originalY + point.y - start.y
+          )
+        );
+
+        renderPreview();
       }
 
-      function up() {
-        handle.removeEventListener("pointermove", move);
-        handle.removeEventListener("pointerup", up);
-        handle.removeEventListener("pointercancel", up);
+      function finish() {
+        stage.removeEventListener("pointermove", move);
+        stage.removeEventListener("pointerup", finish);
+        stage.removeEventListener("pointercancel", finish);
+
         renderSettings();
       }
 
-      handle.addEventListener("pointermove", move);
-      handle.addEventListener("pointerup", up);
-      handle.addEventListener("pointercancel", up);
+      stage.addEventListener("pointermove", move);
+      stage.addEventListener("pointerup", finish);
+      stage.addEventListener("pointercancel", finish);
     });
 
     stage.append(handle);
   });
 }
 
-function pointerPosition(event) {
-  const rect = preview.getBoundingClientRect();
-  return {
-    x: Math.max(0, Math.min(width, (event.clientX - rect.left) * width / rect.width)),
-    y: Math.max(0, Math.min(height, (event.clientY - rect.top) * height / rect.height))
-  };
-}
 
-$("selectBtn").addEventListener("click", () => {
-  if (!frames.length) return;
-  selectionMode = !selectionMode;
-  $("selectBtn").textContent = selectionMode ? "Cancel selection" : "Select region";
-  selectionRect = null;
-  selectionBox.style.display = "none";
-  status(selectionMode ? "Drag across the preview to select a region." : "Selection cancelled.");
-});
+/* OVERLAY SETTINGS */
 
-preview.addEventListener("pointerdown", event => {
-  if (!selectionMode || !frames.length) return;
-  event.preventDefault();
-  selectionStart = pointerPosition(event);
-  selectionRect = {
-    x: selectionStart.x,
-    y: selectionStart.y,
-    w: 0,
-    h: 0
-  };
-  preview.setPointerCapture(event.pointerId);
-  updateSelectionBox();
-});
+function renderSettings() {
+  const root = $("layerSettings");
+  root.replaceChildren();
 
-preview.addEventListener("pointermove", event => {
-  if (!selectionMode || !selectionStart || !selectionRect) return;
-  const point = pointerPosition(event);
-  selectionRect = {
-    x: Math.min(selectionStart.x, point.x),
-    y: Math.min(selectionStart.y, point.y),
-    w: Math.abs(point.x - selectionStart.x),
-    h: Math.abs(point.y - selectionStart.y)
-  };
-  updateSelectionBox();
-});
-
-preview.addEventListener("pointerup", () => {
-  if (!selectionMode || !selectionRect) return;
-  selectionStart = null;
-  if (selectionRect.w < 1 || selectionRect.h < 1) {
-    status("Selection was too small. Try again.");
+  if (
+    selectedOverlay < 0 ||
+    !overlays[selectedOverlay]
+  ) {
+    root.textContent =
+      "Select an overlay to edit its position or opacity.";
     return;
   }
-  status(`Selected region: ${Math.round(selectionRect.w)} × ${Math.round(selectionRect.h)}. Tap “Add selected region” to create a layer.`, "success");
-});
 
-$("addLayerBtn").addEventListener("click", () => {
-  if (!frames.length || !selectionRect) return;
+  const overlay = overlays[selectedOverlay];
 
-  const x = Math.round(selectionRect.x);
-  const y = Math.round(selectionRect.y);
-  const w = Math.max(1, Math.round(selectionRect.w));
-  const h = Math.max(1, Math.round(selectionRect.h));
+  function numberField(labelText, key, min, max) {
+    const wrap = document.createElement("div");
+    wrap.className = "field";
 
-  const croppedFrames = frames.map(frame => {
-    const cropCanvas = document.createElement("canvas");
-    cropCanvas.width = w;
-    cropCanvas.height = h;
-    const cropCtx = cropCanvas.getContext("2d");
-    cropCtx.putImageData(frame.imageData, -x, -y);
+    const label = document.createElement("label");
+    label.textContent = labelText;
 
-    const output = document.createElement("canvas");
-    output.width = w;
-    output.height = h;
-    output.getContext("2d").drawImage(cropCanvas, 0, 0);
-    return output;
+    const input = document.createElement("input");
+    input.type = "number";
+    input.min = min;
+    input.max = max;
+    input.value = overlay[key];
+
+    input.addEventListener("change", () => {
+      const value = Number(input.value);
+      if (!Number.isFinite(value)) return;
+
+      overlay[key] = Math.max(
+        min,
+        Math.min(max, value)
+      );
+
+      input.value = overlay[key];
+      renderPreview();
+    });
+
+    wrap.append(label, input);
+    return wrap;
+  }
+
+  root.append(
+    numberField(
+      "X position",
+      "x",
+      0,
+      gifWidth - overlay.width
+    ),
+    numberField(
+      "Y position",
+      "y",
+      0,
+      gifHeight - overlay.height
+    )
+  );
+
+  const opacityWrap = document.createElement("div");
+  opacityWrap.className = "field";
+
+  const label = document.createElement("label");
+  label.textContent =
+    `Opacity: ${Math.round(overlay.opacity * 100)}%`;
+
+  const range = document.createElement("input");
+  range.type = "range";
+  range.min = 0;
+  range.max = 1;
+  range.step = .01;
+  range.value = overlay.opacity;
+
+  range.addEventListener("input", () => {
+    overlay.opacity = Number(range.value);
+
+    label.textContent =
+      `Opacity: ${Math.round(overlay.opacity * 100)}%`;
+
+    renderPreview();
   });
 
-  layers.push({
-    name: `Layer ${layers.length + 1}`,
-    x: Math.min(x + 20, Math.max(0, width - w)),
-    y: Math.min(y + 20, Math.max(0, height - h)),
-    w, h,
-    start: currentFrame,
-    end: frames.length - 1,
-    opacity: 1,
-    frames: croppedFrames
-  });
+  opacityWrap.append(label, range);
+  root.append(opacityWrap);
 
-  selectedLayer = layers.length - 1;
-  selectionMode = false;
-  $("selectBtn").textContent = "Select region";
-  $("addLayerBtn").disabled = false;
-  selectionRect = null;
+  const info = document.createElement("p");
+  info.className = "muted";
 
-  renderLayers();
-  renderSettings();
-  renderFrame();
-  status("Layer added. Drag it in the preview to reposition it.", "success");
+  info.textContent =
+    `Source: ${overlay.sourceStart + 1}–${overlay.sourceEnd + 1}. ` +
+    `Destination: ${overlay.destinationStart + 1}–${overlay.destinationEnd + 1}. ` +
+    `Plays once.`;
+
+  root.append(info);
+}
+
+function updateButtons() {
+  $("deleteOverlayButton").disabled =
+    selectedOverlay < 0;
+}
+
+
+/* DELETE OVERLAY */
+
+$("deleteOverlayButton").addEventListener("click", () => {
+  if (selectedOverlay < 0) return;
+
+  overlays.splice(selectedOverlay, 1);
+  selectedOverlay = -1;
+
+  renderAll();
 });
 
-$("deleteLayerBtn").addEventListener("click", () => {
-  if (selectedLayer < 0) return;
-  layers.splice(selectedLayer, 1);
-  selectedLayer = -1;
-  renderLayers();
-  renderSettings();
-  renderFrame();
-});
 
-$("prevFrame").addEventListener("click", () => {
+/* FRAME NAVIGATION */
+
+$("previousButton").addEventListener("click", () => {
   if (!frames.length) return;
-  currentFrame = (currentFrame - 1 + frames.length) % frames.length;
-  renderFrame();
+
+  currentFrame =
+    (currentFrame - 1 + frames.length) % frames.length;
+
+  renderPreview();
+  updateTimelineSelection();
 });
 
-$("nextFrame").addEventListener("click", () => {
+$("nextButton").addEventListener("click", () => {
   if (!frames.length) return;
-  currentFrame = (currentFrame + 1) % frames.length;
-  renderFrame();
+
+  currentFrame =
+    (currentFrame + 1) % frames.length;
+
+  renderPreview();
+  updateTimelineSelection();
 });
 
-$("playBtn").addEventListener("click", () => {
+
+/* PLAYBACK */
+
+$("playButton").addEventListener("click", () => {
   if (!frames.length) return;
+
   if (playing) {
     stopPlayback();
     return;
   }
+
   playing = true;
-  $("playBtn").textContent = "Pause";
+  $("playButton").textContent = "Pause";
+
   playNext();
 });
 
 function playNext() {
   if (!playing) return;
-  currentFrame = (currentFrame + 1) % frames.length;
-  renderFrame();
-  playTimer = setTimeout(playNext, frames[currentFrame].delay);
+
+  renderPreview();
+  updateTimelineSelection();
+
+  const delay = frames[currentFrame].delay;
+
+  currentFrame =
+    (currentFrame + 1) % frames.length;
+
+  playbackTimer = setTimeout(playNext, delay);
 }
 
-$("exportBtn").addEventListener("click", async () => {
-  if (!frames.length || !librariesReady) return;
+
+/* EXPORT */
+
+$("exportButton").addEventListener("click", async () => {
+  if (!frames.length || !ready) return;
 
   stopPlayback();
-  $("exportBtn").disabled = true;
-  status("Rendering GIF…");
+
+  $("exportButton").disabled = true;
+
+  setStatus("Rendering final GIF…");
   setProgress(0);
 
   try {
-    const gif = GIFEncoder();
+    const encoder = GIFEncoder();
 
-    const outputCanvas = document.createElement("canvas");
-    outputCanvas.width = width;
-    outputCanvas.height = height;
-    const outputCtx = outputCanvas.getContext("2d", { willReadFrequently: true });
+    const output = document.createElement("canvas");
+    output.width = gifWidth;
+    output.height = gifHeight;
+
+    const outputContext = output.getContext("2d", {
+      willReadFrequently: true
+    });
 
     for (let i = 0; i < frames.length; i++) {
-      outputCtx.putImageData(frames[i].imageData, 0, 0);
+      outputContext.putImageData(
+        frames[i].imageData,
+        0,
+        0
+      );
 
-      for (const layer of layers) {
-        if (i < layer.start || i > layer.end) continue;
-        const source = layer.frames[i];
-        if (!source) continue;
+      for (const overlay of overlays) {
+        const clipFrame = getOverlayFrame(overlay, i);
 
-        outputCtx.save();
-        outputCtx.globalAlpha = layer.opacity;
-        outputCtx.drawImage(source, layer.x, layer.y, layer.w, layer.h);
-        outputCtx.restore();
+        if (!clipFrame) continue;
+
+        outputContext.save();
+        outputContext.globalAlpha = overlay.opacity;
+
+        outputContext.drawImage(
+          clipFrame,
+          overlay.x,
+          overlay.y,
+          overlay.width,
+          overlay.height
+        );
+
+        outputContext.restore();
       }
 
-      const imageData = outputCtx.getImageData(0, 0, width, height);
-      const palette = quantize(imageData.data, 256);
-      const indexed = applyPalette(imageData.data, palette);
+      const image = outputContext.getImageData(
+        0,
+        0,
+        gifWidth,
+        gifHeight
+      );
 
-      gif.writeFrame(indexed, width, height, {
-        palette,
-        delay: frames[i].delay,
-        repeat: 0
-      });
+      const palette = quantize(image.data, 256);
+      const indexed = applyPalette(image.data, palette);
 
-      setProgress(Math.round((i + 1) / frames.length * 95));
-      await new Promise(resolve => setTimeout(resolve, 0));
+      encoder.writeFrame(
+        indexed,
+        gifWidth,
+        gifHeight,
+        {
+          palette,
+          delay: frames[i].delay,
+          repeat: 0
+        }
+      );
+
+      setProgress(
+        Math.round((i + 1) / frames.length * 95)
+      );
+
+      await new Promise(resolve =>
+        setTimeout(resolve, 0)
+      );
     }
 
-    gif.finish();
-    const bytes = gif.bytes();
-    const blob = new Blob([bytes], { type: "image/gif" });
+    encoder.finish();
+
+    const blob = new Blob(
+      [encoder.bytes()],
+      {type: "image/gif"}
+    );
+
     const url = URL.createObjectURL(blob);
 
     const link = document.createElement("a");
     link.href = url;
-    link.download = "edited-animation.gif";
+    link.download = "edited-overlay.gif";
+
     document.body.append(link);
     link.click();
     link.remove();
 
     setTimeout(() => URL.revokeObjectURL(url), 30000);
+
     setProgress(100);
-    status("Export complete!", "success");
+    setStatus("GIF exported successfully!");
+
   } catch (error) {
     console.error(error);
-    status("Export failed: " + error.message, "error");
+    setStatus("Export failed: " + error.message, true);
+
   } finally {
-    $("exportBtn").disabled = false;
+    $("exportButton").disabled = false;
   }
 });
 
-initializeLibraries();
+
+/* START */
+
+loadLibraries();
+
 </script>
 </body>
 </html>
