@@ -336,10 +336,26 @@ function stopPlayback() {
 }
 
 async function initializeLibraries() {
+  status("Loading GIF tools…");
+
   try {
+    const timeout = (promise, name) =>
+      Promise.race([
+        promise,
+        new Promise((_, reject) =>
+          setTimeout(() => reject(new Error(name + " timed out")), 15000)
+        )
+      ]);
+
     const [decoder, encoder] = await Promise.all([
-      import("https://esm.sh/gifuct-js@2.1.2"),
-      import("https://esm.sh/gifenc@1.0.3")
+      timeout(
+        import("https://cdn.jsdelivr.net/npm/gifuct-js@2.1.2/+esm"),
+        "GIF decoder"
+      ),
+      timeout(
+        import("https://cdn.jsdelivr.net/npm/gifenc@1.0.3/+esm"),
+        "GIF encoder"
+      )
     ]);
 
     parseGIF = decoder.parseGIF;
@@ -348,21 +364,28 @@ async function initializeLibraries() {
     quantize = encoder.quantize;
     applyPalette = encoder.applyPalette;
 
-    if (!parseGIF || !decompressFrames) {
-      throw new Error("GIF decoder exports were not found.");
+    if (
+      typeof parseGIF !== "function" ||
+      typeof decompressFrames !== "function"
+    ) {
+      throw new Error("GIF decoder functions are missing.");
     }
-    if (!GIFEncoder || !quantize || !applyPalette) {
-      throw new Error("GIF encoder exports were not found.");
+
+    if (
+      typeof GIFEncoder !== "function" ||
+      typeof quantize !== "function" ||
+      typeof applyPalette !== "function"
+    ) {
+      throw new Error("GIF encoder functions are missing.");
     }
 
     librariesReady = true;
-    status("Editor ready. Upload a GIF to begin.", "success");
+    status("Editor ready! Upload a GIF to begin.", "success");
+
   } catch (error) {
-    console.error(error);
-    status(
-      "Could not load the GIF libraries. Check your internet connection, then reload this page. Details: " + error.message,
-      "error"
-    );
+    console.error("Library loading failed:", error);
+    librariesReady = false;
+    status("Library error: " + error.message, "error");
   }
 }
 
