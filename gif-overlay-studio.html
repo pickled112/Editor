@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>GIF Overlay Studio</title>
+<script src="https://cdn.jsdelivr.net/npm/gifuct-js@2.1.2/dist/gifuct-js.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10111b;color:white;font:15px system-ui,sans-serif}
+header{padding:18px;background:#191b29;font-size:21px;font-weight:bold}
+main{padding:14px;max-width:700px;margin:auto}
+.panel{background:#1c1e2d;border:1px solid #33364b;padding:14px;border-radius:14px;margin-bottom:14px}
+h3{margin:0 0 12px;font-size:16px}
+button,input{font:inherit}
+button{background:#30334a;color:white;border:1px solid #474b64;padding:10px;border-radius:9px}
+button.primary{background:#7857ef;border-color:#7857ef}
+input[type=text],input[type=number]{background:#10111b;color:white;border:1px solid #41445a;border-radius:8px;padding:10px;width:100%;min-width:0}
+input[type=range]{width:100%;accent-color:#9678ff}
+label{display:block;font-size:12px;color:#aaa;margin:8px 0 4px}
+.row{display:flex;gap:8px}
+.row>*{flex:1;min-width:0}
+canvas{width:100%;height:auto;display:block;touch-action:none}
+.preview{background:#090a11;border-radius:9px;overflow:hidden}
+.small{font-size:12px;color:#aaa}
+.layer{padding:12px;border:1px solid #41445a;border-radius:10px;margin:8px 0}
+.layer.active{border-color:#a18aff}
+#download{display:block;color:#b7a5ff;margin-top:12px}
+</style>
+</head>
+<body>
+<header>✦ GIF Overlay Studio</header>
+<main>
+<section class="panel">
+<h3>1. Import GIF</h3>
+<input id="url" type="text" placeholder="Paste GIF URL here">
+<div class="row" style="margin-top:8px">
+<button class="primary" onclick="loadURL()">Load URL</button>
+<button onclick="document.getElementById('file').click()">Upload GIF</button>
+</div>
+<input id="file" type="file" accept="image/gif" hidden>
+<p class="small" id="status">Waiting for GIF...</p>
+</section>
+<section class="panel">
+<h3>2. Preview and select a region</h3>
+<div class="preview"><canvas id="preview" width="320" height="180"></canvas></div>
+<p class="small" id="frameinfo">Frame 0 / 0</p>
+<div class="row">
+<button onclick="previous()">◀</button>
+<button class="primary" onclick="togglePlay()" id="play">▶ Play</button>
+<button onclick="next()">▶</button>
+</div>
+<input id="timeline" type="range" min="0" max="0" value="0">
+<div class="row">
+<button class="primary" onclick="toggleSelect()" id="selectbtn">Select region</button>
+<button onclick="clearSelection()">Clear</button>
+</div>
+<p class="small" id="selectioninfo">No selection.</p>
+</section>
+<section class="panel">
+<h3>3. Create overlay</h3>
+<p class="small">Select a region in the preview, then choose where and when to place it.</p>
+<div class="row">
+<div><label>Source frame</label><input type="number" id="source" value="0" min="0"></div>
+<div><label>Target start</label><input type="number" id="start" value="0" min="0"></div>
+<div><label>Target end</label><input type="number" id="end" value="0" min="0"></div>
+</div>
+<div class="row">
+<div><label>Position X</label><input type="number" id="x" value="20"></div>
+<div><label>Position Y</label><input type="number" id="y" value="20"></div>
+</div>
+<div class="row">
+<div><label>Width</label><input type="number" id="width" value="100"></div>
+<div><label>Height</label><input type="number" id="height" value="100"></div>
+<div><label>Opacity %</label><input type="number" id="opacity" value="100"></div>
+</div>
+<button class="primary" style="width:100%;margin-top:12px" onclick="addLayer()">+ Add overlay layer</button>
+</section>
+<section class="panel">
+<h3>4. Overlay layers</h3>
+<div id="layers" class="small">No layers yet.</div>
+</section>
+<section class="panel">
+<h3>5. Export</h3>
+<button class="primary" style="width:100%" onclick="exportGIF()">Export GIF</button>
+<p class="small" id="exportstatus">Ready to export.</p>
+<a id="download" hidden download="edited.gif">Download edited GIF</a>
+</section>
+<p class="small">URL imports require the hosting server to allow CORS. If a URL fails, try uploading the GIF instead.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const canvas=$('preview'),ctx=canvas.getContext('2d');
+let frames=[],frame=0,playing=false,selectMode=false;
+let selection=null,drag=null,layers=[],active=-1,timer=null;
+function status(s){$('status').textContent=s}
+function clamp(n,min,max){return Math.max(min,Math.min(max,Number(n)||0))}
+async function loadURL(){
+ const url=$('url').value.trim();
+ if(!/^https?:\/\//i.test(url)){status('Enter a valid URL');return}
+ try{status('Loading URL...');const response=await fetch(url);if(!response.ok)throw Error('HTTP '+response.status);await decode(await response.arrayBuffer())}
+ catch(e){status('URL failed. The host may block CORS. Try uploading the GIF.')}
+}
+$('file').onchange=async e=>{const f=e.target.files[0];if(f)await decode(await f.arrayBuffer())};
+async function decode(buffer){
+ try{
+  pause();const lib=window.gifuct||window.gifuctjs;
+  if(!lib?.parseGIF)throw Error('GIF decoder unavailable');
+  const gif=lib.parseGIF(buffer),raw=lib.decompressFrames(gif,true),w=gif.lsd.width,h=gif.lsd.height;
+  if(!raw.length||w*h*raw.length>65000000)throw Error('GIF is empty or too large');
+  const temp=document.createElement('canvas');temp.width=w;temp.height=h;
+  const c=temp.getContext('2d');frames=[];let saved=null;
+  raw.forEach(f=>{
+   if(f.disposalType===3&&saved)c.putImageData(saved,0,0);
+   if(f.disposalType===2)c.clearRect(f.dims.left,f.dims.top,f.dims.width,f.dims.height);
+   if(f.disposalType===3)saved=c.getImageData(0,0,w,h);
+   const patch=document.createElement('canvas');patch.width=f.dims.width;patch.height=f.dims.height;
+   patch.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(f.patch),f.dims.width,f.dims.height),0,0);
+   c.drawImage(patch,f.dims.left,f.dims.top);
+   const snapshot=document.createElement('canvas');snapshot.width=w;snapshot.height=h;
+   snapshot.getContext('2d').drawImage(temp,0,0);
+   frames.push({image:c.getImageData(0,0,w,h),canvas:snapshot,delay:Math.max(20,(f.delay||10)*10)});
+  });
+  canvas.width=w;canvas.height=h;frame=0;layers=[];active=-1;selection=null;
+  $('timeline').max=frames.length-1;$('timeline').value=0;$('end').value=frames.length-1;
+  renderLayers();draw();status(`Loaded ${w} × ${h}, ${frames.length} frames`);
+ }catch(e){status('GIF error: '+e.message)}
+}
+function draw(){
+ if(!frames.length)return;
+ ctx.putImageData(frames[frame].image,0,0);
+ layers.forEach(l=>{if(frame>=l.start&&frame<=l.end){ctx.save();ctx.globalAlpha=l.opacity;ctx.drawImage(l.crop,l.x,l.y,l.w,l.h);ctx.restore()}});
+ if(selection&&selectMode){ctx.strokeStyle='#00e5ff';ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.strokeRect(selection.x,selection.y,selection.w,selection.h);ctx.setLineDash([])}
+ $('frameinfo').textContent=`Frame ${frame+1} / ${frames.length}`;$('timeline').value=frame;
+}
+function setFrame(n){if(!frames.length)return;frame=clamp(n,0,frames.length-1);$('source').value=frame;draw()}
+function pause(){playing=false;clearTimeout(timer);$('play').textContent='▶ Play'}
+function tick(){if(!playing)return;frame=(frame+1)%frames.length;draw();timer=setTimeout(tick,frames[frame].delay)}
+function togglePlay(){if(!frames.length)return;if(playing){pause();return}playing=true;$('play').textContent='Ⅱ Pause';tick()}
+function previous(){pause();setFrame(frame-1)}
+function next(){pause();setFrame(frame+1)}
+$('timeline').oninput=e=>{pause();setFrame(e.target.value)};
+function toggleSelect(){selectMode=!selectMode;$('selectbtn').textContent=selectMode?'Selection ON':'Select region';draw()}
+function clearSelection(){selection=null;$('selectioninfo').textContent='No selection.';draw()}
+function pointer(e){const r=canvas.getBoundingClientRect();return{x:clamp(Math.round((e.clientX-r.left)*canvas.width/r.width),0,canvas.width),y:clamp(Math.round((e.clientY-r.top)*canvas.height/r.height),0,canvas.height)}}
+canvas.onpointerdown=e=>{if(!selectMode||!frames.length)return;canvas.setPointerCapture(e.pointerId);drag=pointer(e);selection={x:drag.x,y:drag.y,w:1,h:1};draw()};
+canvas.onpointermove=e=>{if(!drag)return;const p=pointer(e);selection={x:Math.min(drag.x,p.x),y:Math.min(drag.y,p.y),w:Math.abs(p.x-drag.x),h:Math.abs(p.y-drag.y)};draw()};
+canvas.onpointerup=()=>{if(!drag)return;drag=null;$('selectioninfo').textContent=`${selection.w} × ${selection.h} pixels`};
+function addLayer(){
+ if(!frames.length||!selection||selection.w<2||selection.h<2){status('Load a GIF and select a region first');return}
+ const source=clamp($('source').value,0,frames.length-1),crop=document.createElement('canvas');
+ crop.width=selection.w;crop.height=selection.h;
+ crop.getContext('2d').drawImage(frames[source].canvas,selection.x,selection.y,selection.w,selection.h,0,0,crop.width,crop.height);
+ layers.push({crop,source,start:clamp($('start').value,0,frames.length-1),end:clamp($('end').value,0,frames.length-1),x:Number($('x').value)||0,y:Number($('y').value)||0,w:Math.max(1,Number($('width').value)||100),h:Math.max(1,Number($('height').value)||100),opacity:clamp($('opacity').value,0,100)/100});
+ active=layers.length-1;renderLayers();draw();status('Overlay added!');
+}
+function renderLayers(){
+ const host=$('layers');host.innerHTML='';
+ if(!layers.length){host.textContent='No layers yet.';return}
+ layers.forEach((l,i)=>{
+  const div=document.createElement('div');div.className='layer'+(active===i?' active':'');
+  const title=document.createElement('button');title.textContent='Layer '+(i+1);title.onclick=()=>{active=i;renderLayers()};
+  const remove=document.createElement('button');remove.textContent='Delete';remove.onclick=()=>{layers.splice(i,1);active=-1;renderLayers();draw()};
+  div.append(title,remove);const info=document.createElement('p');info.textContent=`Source: ${l.source+1} | Target: ${l.start+1}–${l.end+1}`;info.className='small';div.append(info);host.append(div);
+ });
+}
+async function exportGIF(){
+ if(!frames.length)return status('Load a GIF first');
+ if(!window.GIF)return status('GIF encoder unavailable');
+ pause();$('exportstatus').textContent='Rendering...';
+ const gif=new GIF({workers:2,quality:10,width:canvas.width,height:canvas.height,workerScript:'https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.worker.js'});
+ const out=document.createElement('canvas');out.width=canvas.width;out.height=canvas.height;const c=out.getContext('2d');
+ frames.forEach((f,i)=>{
+  c.putImageData(f.image,0,0);
+  layers.forEach(l=>{if(i>=l.start&&i<=l.end){c.save();c.globalAlpha=l.opacity;c.drawImage(l.crop,l.x,l.y,l.w,l.h);c.restore()}});
+  gif.addFrame(c,{copy:true,delay:f.delay});
+ });
+ gif.on('progress',p=>$('exportstatus').textContent=Math.round(p*100)+'%');
+ gif.on('finished',blob=>{const a=$('download');a.href=URL.createObjectURL(blob);a.hidden=false;$('exportstatus').textContent='Export complete!'});
+ gif.render();
+}
+</script>
+</body>
+</html>
